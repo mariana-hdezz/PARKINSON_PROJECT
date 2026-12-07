@@ -7,7 +7,7 @@ library(tidydr)
 library(ggplot2)
 
 
-# Create input data directory if it douesn't exist
+# Create input data directory if it doesn't exist
 
 if(dir.exists("./input_data/")) {
   "Input_data directory already exists"
