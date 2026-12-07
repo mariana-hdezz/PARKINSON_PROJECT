@@ -7,13 +7,21 @@ library(tidydr)
 library(ggplot2)
 
 
-#AQUÍ OBVIO USTEDES DIRIGEN A DONDE ESTÉ SU INPUT DATA Y DESPUÉS VEMOS QUE SEA REPRODUCIBLE 
+# Create input data directory if it douesn't exist
+
+if(dir.exists("./input_data/")) {
+  "Input_data directory already exists"
+} else{
+  dir.create("./input_data/")
+}
+
+
 # LOAD METADATA 
-parkinson_data <- readRDS("~/Documents/Servicio_Social/PARKINSON_PROJECT/input_data/parkinson_clean_2025-12-01.RDS")
+parkinson_data <- readRDS("./input_data/parkinson_clean_2025-12-01.RDS")
 
 
 # LOAD LABELS FOR UNDERSTANDING METADATA 
-parkinson_labels <- readRDS("~/Documents/Servicio_Social/PARKINSON_PROJECT/input_data/parkinson_labels_dict_2025-12-01.RDS")
+parkinson_labels <- readRDS("./input_data/parkinson_labels_dict_2025-12-01.RDS")
 
 # View data characteristics 
 dim(parkinson_data)
