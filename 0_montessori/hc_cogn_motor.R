@@ -1,6 +1,8 @@
 library(cluster)
 library(factoextra)
 library(dplyr)
+library(corrplot)
+library(ggplot2)
 
 
 #1 Read pre-saved metadata ---------------------------------------------------
@@ -35,6 +37,11 @@ metadata_cog_motor <- metadata %>%
 
 
 colSums(is.na(metadata_cog_motor)) # Search for NA's
+
+# Imputation to asses for NA's
+
+metadata_cog_motor <- metadata_cog_motor %>%
+  mutate(across(everything(), ~ replace(.x, is.na(.x), median(.x, na.rm = TRUE))))
 
 
 #3 Normalization ----------------------------------------------------------
@@ -106,22 +113,24 @@ plot(
 )
 
 rect.hclust(metadata_cog_motor_clus,
-            k = 3,
+            k = 2,
             border = "purple") # bottom up approach
 
-# 3.2 Tree of clusters
+# Tree of clusters
 
 clusters <- cutree(metadata_cog_motor_clus, k = 2)
 
-# 3.2.2 Observe how many patients in each cluster
+# Observe how many patients in each cluster
 
 table(clusters)
 
-# 3.3 Create object as data frame
+# Convert cluster object as data frame
 
 cluster_df <- 
-  data.frame(CLUSTER = clusters) %>% 
+  data.frame(cluster = clusters) %>% 
   rownames_to_column("identificador")
+
+# Join original metadata with clusters
   
 metadata_clusters <- 
   metadata %>% 
@@ -129,16 +138,83 @@ metadata_clusters <-
   left_join(cluster_df, by = "identificador")
 
 
-
 metadata_clusters %>% 
-  count(CLUSTER, onset_group) %>% 
-  group_by(CLUSTER) %>% 
+  count(cluster, onset_group) %>% 
+  group_by(cluster) %>% 
   mutate(proportion_by_cluster = n / sum(n)* 100) %>% 
   ungroup() %>% 
   group_by(onset_group) %>% 
   mutate(proportion_by_onset = n / sum(n)) 
 
 
-table(metadata_clusters$CLUSTER, metadata_clusters$onset_group)
+table(metadata_clusters$cluster, metadata_clusters$onset_group)
+
+#5 Cluster evaluation -----------------------------------------------------
+
+# Silhouette
+
+sil <- silhouette(clusters, metadata_cog_motor_dis)
+mean(sil[, "sil_width"]) # Average silhouette width
+
+
+#6 Principal Component Analysis -------------------------------------------
+
+pca_cog_motor <- prcomp(metadata_cog_motor_norm) # PCA object
+
+summary(pca_cog_motor) # Visualize variance
+
+pca_df <- as.data.frame(pca_cog_motor$x) %>%
+  rownames_to_column("identificador") %>%
+  left_join(cluster_df, by = "identificador")
+
+
+pca_cog_motor_plot <- ggplot(pca_df, aes(x = PC1, y = PC2, color = factor(cluster))) +
+  geom_point(size = 3) +
+  stat_ellipse() +
+  ggrepel::geom_text_repel(aes(label = identificador), size = 2.5) +
+  labs(
+    title = "PCA - Motor and cognitive scores",
+    x = "PC1",
+    y = "PC2",
+    color = "Cluster"
+  ) +
+  theme_classic()
+
+# Variables that contribute to PC1
+sort(abs(pca_cog_motor$rotation[, "PC1"]), decreasing = TRUE)
+
+pca_cog_motor$rotation[, "PC1"] # Contribution direction
+
+fviz_contrib(pca_cog_motor, choice = "var", axes = 1) # Variable contribution plot
+
+
+
+
+#7 Correlation matrix -----------------------------------------------------
+
+cor_matrix <- cor(metadata_cog_motor_norm, method = "pearson")
+
+# Correlation heatmap
+
+
+cor_matrix %>%
+  as.data.frame() %>%
+  rownames_to_column("variable1") %>%
+  pivot_longer(cols = -variable1,
+               names_to = "variable2",
+               values_to = "correlation") %>%
+  ggplot(aes(x = variable1, y = variable2, fill = correlation)) +
+  geom_tile() +
+  geom_text(aes(label = round(correlation, 2)), size = 3) +
+  scale_fill_distiller(palette = "Spectral") +
+  labs(title = "Correlation matrix - Motor and cognitive tests",
+       x = NULL,
+       y = NULL,
+       fill = "Pearson's") +
+  theme_minimal() +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1))
+
+
+
 
 
