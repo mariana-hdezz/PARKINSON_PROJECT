@@ -38,6 +38,11 @@ metadata <- parkinson_data
 metadata <- metadata %>%
   dplyr::select(-nombre)
 
+# Add prefix to patient identifiers
+
+metadata <- metadata %>%
+  mutate(identificador = paste0("ID-", identificador))
+
 # Identify and remove empty variables
 
 empty_variables <- names(metadata)[colMeans(is.na(metadata)) == 1]
@@ -84,8 +89,12 @@ lapply(metadata[categorical_variables], levels)
 
 # Create binary variables (0 = No, 1 = Yes)
 
-# Depende que decidamos usar....
-
+metadata <- metadata %>% mutate(early_event = ifelse(
+  onset_group == "inicio_temprano",
+  yes = 1,
+  no =
+    0
+))
 
 # Create necessary output and results directories if they don't exist
 
@@ -106,8 +115,3 @@ if(dir.exists("./results/")){
 
 saveRDS(metadata, "./output_data/metadata.RDS")
 
-
-
-
-rm(list = ls())
-gc()
