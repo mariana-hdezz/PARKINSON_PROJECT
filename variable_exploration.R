@@ -1,8 +1,17 @@
+library(flextable)
 
 # Demographic variables
 
 metadata_demo <- metadata %>%
   select(identificador, edad, sexo, escolaridad, laboral, procedencia)
+
+demo_table <- data.frame(Variable = names(metadata_demo),
+                         Type = sapply(metadata_demo, class))
+
+flextable(demo_table) %>%
+  autofit()
+
+
 
 # Disease parkinson disease characteristics
 
@@ -19,6 +28,12 @@ metadata_disease_char <- metadata %>%
     evolucion_15
   )
 
+disease_char_table <- data.frame(Variable = names(metadata_disease_char),
+                         Type = sapply(metadata_disease_char, class))
+
+flextable(disease_char_table) %>%
+  autofit()
+
 
 # Disease onset variables
 
@@ -29,12 +44,22 @@ metadata_onset <- metadata %>%
          onset_group,
          early_event)
 
+onset_table <- data.frame(Variable = names(metadata_onset),
+                         Type = sapply(metadata_onset, class))
+
+flextable(demo_table) %>%
+  autofit()
 
 # Treatment variables
 
 metadata_tx <- metadata %>%
   select(identificador, ld, biperideno, anticolinergico, pmpx, ledd, dbs)
 
+tx_table <- data.frame(Variable = names(metadata_tx),
+                          Type = sapply(metadata_tx, class))
+
+flextable(tx_table) %>%
+  autofit()
 
 # Comorbidities
 
@@ -53,11 +78,25 @@ metadata_comorb <- metadata %>%
     daltonismo
   )
 
+comorb_table <- data.frame(Variable = names(metadata_comorb),
+                       Type = sapply(metadata_comorb, class))
+
+flextable(comorb_table) %>%
+  autofit()
+
+
 
 # Motor impairment
 
 metadata_motor <- metadata %>%
   select(identificador, updrs3, estadio)
+
+motor_table <- data.frame(Variable = names(metadata_motor),
+                           Type = sapply(metadata_motor, class))
+
+flextable(motor_table) %>%
+  autofit()
+
 
 
 # Cognitive performance
@@ -101,6 +140,13 @@ metadata_cog <- metadata %>%
   )
 
 
+cog_table <- data.frame(Variable = names(metadata_cog),
+                          Type = sapply(metadata_cog, class))
+
+flextable(cog_table) %>%
+  autofit()
+
+
 # Cognitive status and impairment
 
 metadata_cog_status <- metadata %>%
@@ -117,5 +163,13 @@ metadata_cog_status <- metadata %>%
     num_dominios2de,
     tipo_dcl2de
   )
+
+cog_status_table <- data.frame(Variable = names(metadata_cog_status ),
+                        Type = sapply(metadata_cog_status, class))
+
+flextable(cog_status_table) %>%
+  autofit()
+
+
 
 
