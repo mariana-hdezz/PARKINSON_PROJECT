@@ -109,7 +109,7 @@ plot(
   metadata_cog_motor_clus,
   labels = FALSE,
   hang = -1,
-  main = "CLUSTERING JERÁRQUICO METABRIC"
+  main = "CLUSTERING JERÁRQUICO COGNITIVE AND MOTOR VARIABLES"
 )
 
 rect.hclust(metadata_cog_motor_clus,
@@ -139,15 +139,15 @@ metadata_clusters <-
 
 
 metadata_clusters %>% 
-  count(cluster, onset_group) %>% 
+  count(cluster, fenotipo) %>% 
   group_by(cluster) %>% 
   mutate(proportion_by_cluster = n / sum(n)* 100) %>% 
   ungroup() %>% 
-  group_by(onset_group) %>% 
+  group_by(fenotipo) %>% 
   mutate(proportion_by_onset = n / sum(n)) 
 
 
-table(metadata_clusters$cluster, metadata_clusters$onset_group)
+table(metadata_clusters$cluster, metadata_clusters$fenotipo)
 
 #5 Cluster evaluation -----------------------------------------------------
 

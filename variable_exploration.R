@@ -78,12 +78,12 @@ metadata_comorb <- metadata %>%
     daltonismo
   )
 
+
 comorb_table <- data.frame(Variable = names(metadata_comorb),
-                       Type = sapply(metadata_comorb, class))
+                           Type = sapply(metadata_comorb, class))
 
 flextable(comorb_table) %>%
   autofit()
-
 
 
 # Motor impairment
@@ -92,7 +92,7 @@ metadata_motor <- metadata %>%
   select(identificador, updrs3, estadio)
 
 motor_table <- data.frame(Variable = names(metadata_motor),
-                           Type = sapply(metadata_motor, class))
+                          Type = sapply(metadata_motor, class))
 
 flextable(motor_table) %>%
   autofit()
@@ -141,7 +141,7 @@ metadata_cog <- metadata %>%
 
 
 cog_table <- data.frame(Variable = names(metadata_cog),
-                          Type = sapply(metadata_cog, class))
+                        Type = sapply(metadata_cog, class))
 
 flextable(cog_table) %>%
   autofit()
@@ -164,12 +164,119 @@ metadata_cog_status <- metadata %>%
     tipo_dcl2de
   )
 
-cog_status_table <- data.frame(Variable = names(metadata_cog_status ),
-                        Type = sapply(metadata_cog_status, class))
+cog_status_table <- data.frame(
+  Variable = names(metadata_cog_status),
+  Type = sapply(metadata_cog_status, class)
+)
 
 flextable(cog_status_table) %>%
   autofit()
 
 
 
+# Cognitive status and impairment
 
+metadata_cog_status <- metadata %>%
+  select(
+    identificador,
+    edo_cog_subjetivo,
+    atencion_mt,
+    memoria,
+    f_visuoespaciales,
+    f_ejecutivas,
+    lenguaje,
+    edo_cog2de,
+    dcl,
+    num_dominios2de,
+    tipo_dcl2de
+  )
+
+cog_status_table <- data.frame(
+  Variable = names(metadata_cog_status),
+  Type = sapply(metadata_cog_status, class)
+)
+
+flextable(cog_status_table) %>%
+  autofit()
+
+
+# Functional assessment
+
+metadata_func <- metadata %>%
+  select(identificador,
+         sy_e,
+         starts_with("brief_"),
+         starts_with("abas_"))
+
+metadata_fun_table <- data.frame(Variable = names(metadata_func),
+                                 Type = sapply(metadata_func, class))
+
+flextable(metadata_fun_table) %>%
+  autofit()
+
+
+# Depression and anxiety
+
+metadata_affective <- metadata %>%
+  select(identificador,
+         idb,
+         idb_categ,
+         idb_categ_re,
+         idea_suicida,
+         starts_with("pas_"))
+
+metadata_affective_table <- data.frame(Variable = names(metadata_affective),
+                                 Type = sapply(metadata_affective, class))
+
+
+flextable(metadata_affective_table) %>%
+  autofit()
+
+
+# Neuropsychiatric symptoms
+
+metadata_psych <- metadata %>%
+  select(
+    identificador,
+    delirios,
+    alucinaciones,
+    agitacion,
+    depresion,
+    ansiedad,
+    regocijo,
+    apatia,
+    desinhibicion,
+    irritabilidad,
+    ama,
+    sueno,
+    apetito,
+    inp_total
+  )
+
+metadata_psych_table <- data.frame(Variable = names(metadata_psych),
+                                       Type = sapply(metadata_psych, class))
+
+flextable(metadata_psych_table) %>%
+  autofit()
+
+
+# Impulse control disorders
+
+metadata_tci <- metadata %>%
+  select(identificador, tc_is, sdd, starts_with("tci_"))
+
+
+metadata_tci_table <- data.frame(Variable = names(metadata_tci),
+                                   Type = sapply(metadata_tci, class))
+
+flextable(metadata_tci_table) %>%
+  autofit()
+
+
+sapply(metadata_func, class)
+
+sapply(metadata_affective, class)
+
+sapply(metadata_psych, class)
+
+sapply(metadata_tci, class)
