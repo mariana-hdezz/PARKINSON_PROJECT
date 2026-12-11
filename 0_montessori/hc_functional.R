@@ -138,7 +138,7 @@ metadata_clusters_func %>%
   mutate(proportion_by_onset = n / sum(n)) 
 
 
-table(metadata_clusters$cluster, metadata_clusters$onset_group)
+table(metadata_clusters_func$cluster, metadata_clusters_func$onset_group)
 
 #5 Cluster evaluation -----------------------------------------------------
 
@@ -156,8 +156,9 @@ summary(pca_metadata_func) # Visualize variance
 
 pca_func_df <- as.data.frame(pca_metadata_func$x) %>%
   rownames_to_column("identificador") %>%
-  left_join(cluster_df, by = "identificador")
+  left_join(metadata_clusters_func, by = "identificador")
 
+set.seed(123)
 
 pca_metadata_func_plot <- ggplot(pca_func_df, aes(
   x = PC1,
