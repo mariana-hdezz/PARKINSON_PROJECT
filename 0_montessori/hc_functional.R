@@ -91,6 +91,7 @@ metadata_func_clus <- hclust(metadata_func_dis, method = "ward.D2")
 
 
 
+
 #3 Clustering characteristics ------------------------------------------
 
 
@@ -220,6 +221,60 @@ cor_matrix_func %>%
   theme(axis.text.x = element_text(angle = 45, hjust = 1))
 
 
+# Clinical characterization by cluster
+
+metadata_clusters_func %>%
+  group_by(cluster) %>%
+  summarise(
+    n = n(),
+    edad = median(edad, na.rm = TRUE),
+    edad_inicio = median(edad_inicio, na.rm = TRUE),
+    anos_evolucion = median(anos_evolucion, na.rm = TRUE),
+    updrs3 = median(updrs3, na.rm = TRUE),
+    ledd = median(ledd, na.rm = TRUE)
+  )
+
+
+table(metadata_clusters_func$cluster, metadata_clusters_func$sexo)
+table(metadata_clusters_func$cluster, metadata_clusters_func$onset_group)
+table(metadata_clusters_func$cluster, metadata_clusters_func$estadio)
+table(metadata_clusters_func$cluster, metadata_clusters_func$edo_cog2de)
+table(metadata_clusters_func$cluster, metadata_clusters_func$fenotipo)
+
+# Significance
+
+# Motor impairment
+
+wilcox.test(updrs3 ~ cluster, data = metadata_clusters_func)
+
+# Sex
+
+fisher.test(table(metadata_clusters_func$cluster, metadata_clusters_func$sexo))
+
+# Cognitive status
+
+fisher.test(table(
+  metadata_clusters_func$cluster,
+  metadata_clusters_func$edo_cog2de
+))
+
+# Disease onset
+
+fisher.test(table(
+  metadata_clusters_func$cluster,
+  metadata_clusters_func$onset_group
+))
+
+# Multiple testing correction
+
+p_values <- c(
+  updrs3 = 0.1803,
+  sexo = 0.06983,
+  edo_cog2de = 0.01574,
+  onset_group = 0.6243
+)
+
+p.adjust(p_values, method = "BH")
 
 
 
