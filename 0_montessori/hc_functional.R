@@ -10,7 +10,7 @@ library(ggplot2)
 metadata <- readRDS("./output_data/metadata.RDS")
 
 
-#2 Select cognitive and motor numeric variables ------------------------------
+#2 Select functional variables ------------------------------
 
 metadata_func <- metadata %>%
   dplyr::select(
@@ -145,8 +145,8 @@ table(metadata_clusters_func$cluster, metadata_clusters_func$onset_group)
 
 # Silhouette
 
-sil <- silhouette(clusters, metadata_func_dis)
-mean(sil[, "sil_width"]) # Average silhouette width
+sil_func <- silhouette(clusters, metadata_func_dis)
+mean(sil_func[, "sil_width"]) # Average silhouette width
 
 
 #6 Principal Component Analysis -------------------------------------------
