@@ -15,12 +15,7 @@ metadata <- readRDS("./output_data/metadata.RDS")
 #2 Select functional global variables ------------------------------
 
 metadata_func_global <- metadata %>%
-  dplyr::select(
-    identificador,
-    sy_e,
-    brief_gec_est,
-    abas_cag
-  ) %>%
+  dplyr::select(identificador, sy_e, brief_gec_est, abas_cag) %>%
   column_to_rownames("identificador")
 
 
@@ -41,13 +36,13 @@ summary(metadata_func_global_norm) # Verify normalization
 
 
 # Boxplot for visual verification of normalization
-norm_boxplot <- metadata_func_global_norm %>% 
-  t() %>% 
-  as.data.frame() %>% 
-  rownames_to_column("variables") %>% 
+norm_boxplot <- metadata_func_global_norm %>%
+  t() %>%
+  as.data.frame() %>%
+  rownames_to_column("variables") %>%
   pivot_longer(cols = -variables,
                names_to = "patient",
-               values_to = "value") %>% 
+               values_to = "value") %>%
   ggplot(aes(x = variables, y = value)) +
   geom_boxplot()
 
@@ -118,28 +113,31 @@ table(clusters_func_global)
 
 # Convert cluster object as data frame
 
-cluster_df_func_global <- 
-  data.frame(cluster = clusters_func_global) %>% 
+cluster_df_func_global <-
+  data.frame(cluster = clusters_func_global) %>%
   rownames_to_column("identificador")
 
 # Join original metadata with clusters
 
-metadata_clusters_func_global <- 
-  metadata %>% 
-  as.data.frame() %>% 
+metadata_clusters_func_global <-
+  metadata %>%
+  as.data.frame() %>%
   left_join(cluster_df_func_global, by = "identificador")
 
 
-metadata_clusters_func_global %>% 
-  count(cluster, onset_group) %>% 
-  group_by(cluster) %>% 
-  mutate(proportion_by_cluster = n / sum(n)* 100) %>% 
-  ungroup() %>% 
-  group_by(onset_group) %>% 
-  mutate(proportion_by_onset = n / sum(n)) 
+metadata_clusters_func_global %>%
+  count(cluster, onset_group) %>%
+  group_by(cluster) %>%
+  mutate(proportion_by_cluster = n / sum(n) * 100) %>%
+  ungroup() %>%
+  group_by(onset_group) %>%
+  mutate(proportion_by_onset = n / sum(n))
 
 
-table(metadata_clusters_func_global$cluster, metadata_clusters_func_global$onset_group)
+table(
+  metadata_clusters_func_global$cluster,
+  metadata_clusters_func_global$onset_group
+)
 
 #6 Cluster evaluation -----------------------------------------------------
 
@@ -190,12 +188,7 @@ fviz_contrib(pca_metadata_func_global, choice = "var", axes = 1)# Variable contr
 
 metadata_clusters_func_global %>%
   group_by(cluster) %>%
-  summarise(across(
-    c(sy_e,
-      brief_gec_est,
-      abas_cag),
-    ~ median(.x, na.rm = TRUE)
-  ))
+  summarise(across(c(sy_e, brief_gec_est, abas_cag), ~ median(.x, na.rm = TRUE)))
 
 
 #9 Correlation matrix -----------------------------------------------------
@@ -223,7 +216,7 @@ cor_matrix_func_global %>%
   theme(axis.text.x = element_text(angle = 45, hjust = 1))
 
 
-#10 Cluster stability assessment -------------------------------------------
+#10 Cluster stability  -------------------------------------------
 
 set.seed(123)
 
@@ -275,9 +268,9 @@ table(metadata_clusters_func_global$cluster,
       metadata_clusters_func_global$dbs)
 
 
-# Affective and neuropsychiatric charectarization
+# Affective and neuropsychiatric characterization
 
-metadata_clusters_func_global %>%
+x <- metadata_clusters_func_global %>%
   group_by(cluster) %>%
   summarise(
     idb = median(idb, na.rm = TRUE),
@@ -285,15 +278,10 @@ metadata_clusters_func_global %>%
     inp_total = median(inp_total, na.rm = TRUE)
   )
 
+x_t <- t(x)
 
+colnames(x_t) <- x_t[1,]
 
+x_t <- x_t[-1,]
 
-
-
-
-
-
-
-
-
-
+chisq.test(x_t)
