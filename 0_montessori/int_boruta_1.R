@@ -13,41 +13,72 @@ library(ranger)
 
 #1 Load data
 
-ep_train_id <- readRDS("./output_data/ep_train_id.RDS")
-metadata_ep_train <- readRDS("./output_data/metadata_ep_train.RDS")
+feno_train_id <- readRDS("./output_data/feno_train_id.RDS")
+metadata_feno_train <- readRDS("./output_data/metadata_feno_train.RDS")
 
 
 #2 Remove outcome related data and redundant variables
 
-boruta_df <- metadata_ep_train %>%
+boruta_df <- metadata_feno_train %>%
   as.data.frame() %>%
+  filter(!is.na(fenotipo)) %>% 
   select(-c(
-    identificador,
-    onset_group,
-    edad_inicio,
-    tipo_ep,
-    tipo_epsimple,
-    edad,
-    evolucion,
-    evolucion_10,
-    evolucion_15
-    
-  ))
+        identificador,
+        onset_group,
+        dig_dir_crudo,
+        dig_inv_cru,
+        rec_inm_libre,
+        rec_inm_claves,
+        rec_dif_libre,
+        rec_dif_claves,
+        apz_promedio,
+        apz_dif_crdo,
+        rompecabezas,
+        abstraccion,
+        denominacion,
+        vocabulario,
+        fvf,
+        fvs,
+        tmt_b,
+        brief_inhibicion,
+        brief_flexibilidad,
+        brief_ctrl_emo,
+        brief_automonitoreo,
+        brief_iniciativa,
+        brief_memo_trab,
+        brief_planeacion,
+        brief_monit_tarea,
+        brief_org_maters,
+        brief_mi,
+        brief_bri,
+        brief_gec,
+        abas_com,
+        abas_ha_ac,
+        abas_autdir,
+        abas_oc,
+        abas_so,
+        abas_ur,
+        abas_vh,
+        abas_ss,
+        abas_ac,
+        abas_em
+      ))
+
 
 
 #3 Fix any non-standard variable names
 
 colnames(boruta_df) <- make.names(colnames(boruta_df))
 
-boruta_df <- boruta_df %>% 
-  mutate(early_event = factor(early_event))
+# boruta_df <- boruta_df %>% 
+#   mutate(early_event = factor(early_event))
 
 
 #4 Prepare  X and Y
 
-x_data <- boruta_df[, setdiff(colnames(boruta_df), "early_event")]
+x_data <- boruta_df[, setdiff(colnames(boruta_df), "fenotipo")]
 
-y_data <- boruta_df$early_event
+y_data <- boruta_df$fenotipo
 
 x_data <- droplevels(x_data)
 
@@ -81,7 +112,7 @@ sort(na_percentage[na_percentage > 0], decreasing = TRUE)
 # Remove variables with more than 10% missing values
 
 x_data_filtered <- x_data_filtered %>%
-  select(where( ~ mean(is.na(.x)) <= 0.10))
+  select(where(~ mean(is.na(.x)) <= 0.10))
 
 # Median imputation for numerical variables
 
@@ -97,9 +128,6 @@ x_data_filtered <- x_data_filtered %>%
     table(.x)
   )))))
 
-# Verify imputation
-
-sum(is.na(x_data_filtered))
 
 
 #8 Parallel Function  ---------------------------------

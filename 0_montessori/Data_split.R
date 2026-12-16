@@ -9,36 +9,36 @@ metadata <- readRDS("./output_data/metadata.RDS")
 
 set.seed(123)
 
-metadata_ep_split <- initial_split(
+metadata_feno_split <- initial_split(
   metadata,
   prop = 0.8,
-  strata = early_event)
+  strata = fenotipo)
 
-metadata_ep_train <- training(metadata_ep_split) # training metadata
+metadata_feno_train <- training(metadata_feno_split) # training metadata
 
-metadata_ep_test  <- testing(metadata_ep_split) # testing metadata
+metadata_feno_test  <- testing(metadata_feno_split) # testing metadata
 
-ep_train_id <- metadata_ep_train$identificador # training IDs
-ep_test_id <- metadata_ep_test$identificador # testing IDs
+feno_train_id <- metadata_feno_train$identificador # training IDs
+feno_test_id <- metadata_feno_test$identificador # testing IDs
 
 
 #3 Safety check
 
-table(metadata_ep_train$early_event)
-table(metadata_ep_test$early_event) 
+table(metadata_feno_train$early_event)
+table(metadata_feno_test$early_event) 
 
-length(ep_train_id)
-length(ep_test_id)
+length(feno_train_id)
+length(feno_test_id)
 
-intersect(ep_train_id, ep_test_id) 
+intersect(feno_train_id, feno_test_id) 
 
 
 #4 Save results
 
-saveRDS(ep_train_id, "./output_data/ep_train_id.RDS")
-saveRDS(ep_test_id, "./output_data/ep_test_id.RDS")
-saveRDS(metadata_ep_train, "./output_data/metadata_ep_train.RDS")
-saveRDS(metadata_ep_test, "./output_data/metadata_ep_test.RDS")
+saveRDS(feno_train_id, "./output_data/feno_train_id.RDS")
+saveRDS(feno_test_id, "./output_data/feno_test_id.RDS")
+saveRDS(metadata_feno_train, "./output_data/metadata_feno_train.RDS")
+saveRDS(metadata_feno_test, "./output_data/metadata_feno_test.RDS")
 
 
 rm(list = ls())
